@@ -42,11 +42,24 @@ Mr. Young的安排，是每门安排1.5周，60h/周\~熟练后35h/周，学完�
 ## 学习案例 进展
 我本身幸运的学过了`ENGI 9875 Real-time Operating Systems`，有了一定的OS基础。  
 2025/01/09 L1完成。1.75倍速。
-
+2025/01/09 L2完成。1.75倍速。
 
 
 ## 学习总结与感悟
 - 进程作为执行的unit。  
 - OS对底层硬件所做的抽象：线程 地址空间 文件 管道 (CPU MEM Storage Network)
+- 进程：container 线程：执行者
+- 地址空间 转换封装
+- 双模式 (kernel mode v.s. user mode)、多模式（VM/docker） 对程序进行管理和隔离
+- 进程切换动机：yield，打断，timer，syscall，IO，出错
+- PCB工作台切换
+- PCB (Process Control块): 
+    * PC (program counter / next(inst))
+    * SP (stack pointer / -> local var.)
+    * Register
+    * Register附属标记位 (<>=)
+    * FH file handler
+    * ...
+
 
 
