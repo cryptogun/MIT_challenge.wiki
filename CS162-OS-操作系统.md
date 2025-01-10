@@ -40,9 +40,12 @@ Mr. Young的安排，是每门安排1.5周，60h/周\~熟练后35h/周，学完�
 
 
 ## 学习案例 进展
-我本身幸运的学过了`ENGI 9875 Real-time Operating Systems`，有了一定的OS基础。  
-2025/01/09 L1完成。1.75倍速。
-2025/01/09 L2完成。1.75倍速。
+我本身很幸运学过了`ENGI 9875 Real-time Operating Systems`，有了一定的OS基础。  
+27集/7天=3.8 平均每天要学4集。  
+
+2025/01/09 L1完成。1.75倍速。  
+2025/01/09 L2完成。1.75倍速。  
+2025/01/09 L3完成。1.75倍速。  
 
 
 ## 学习总结与感悟
@@ -61,5 +64,28 @@ Mr. Young的安排，是每门安排1.5周，60h/周\~熟练后35h/周，学完�
     * FH file handler
     * ...
 
+- single core context:
+    - don' worry about multi-core when study multi threading spawn join.
+
+- 多线程：
+    - 共享：
+        - data segment
+        - code segment
+        - heap
+        - IO
+    - 单独：
+        - TCB
+        - new registers
+        - new stack
+
+- interleaving 编织竹席
+- 多线程竞走状态：保证编码时逻辑就已经正确 correctness by design
+- locking:
+    - wait for lock: blocking state (sleep)
+    - IO: waiting state
+- pthread_create()
+
+- [thread_]fork() forks process, not threads.
+- kernel -> init() process -> start other processes
 
 
