@@ -43,49 +43,74 @@ Mr. Young的安排，是每门安排1.5周，60h/周\~熟练后35h/周，学完�
 我本身很幸运学过了`ENGI 9875 Real-time Operating Systems`，有了一定的OS基础。  
 27集/7天=3.8 平均每天要学4集。  
 
-2025/01/09 L1完成。1.75倍速。  
-2025/01/09 L2完成。1.75倍速。  
-2025/01/09 L3完成。1.75倍速。  
-
+```
+2025/01/09 L1完成。1.75倍速
+2025/01/09 L2完成。1.75倍速
+2025/01/09 L3完成。1.75倍速
+2025/01/10 L4
+2025/01/10 L5
+2025/01/10 L6
+2025/01/10 L6.5
+2025/01/10 L7 1.5x
+```
 
 ## 学习总结与感悟
-- 进程作为执行的unit。  
-- OS对底层硬件所做的抽象：线程 地址空间 文件 管道 (CPU MEM Storage Network)
-- 进程：container 线程：执行者
-- 地址空间 转换封装
-- 双模式 (kernel mode v.s. user mode)、多模式（VM/docker） 对程序进行管理和隔离
-- 进程切换动机：yield，打断，timer，syscall，IO，出错
-- PCB工作台切换
-- PCB (Process Control块): 
-    * PC (program counter / next(inst))
-    * SP (stack pointer / -> local var.)
-    * Register
-    * Register附属标记位 (<>=)
-    * FH file handler
-    * ...
+```
+进程作为执行的unit。  
+OS对底层硬件所做的抽象：线程 地址空间 文件 管道 (CPU MEM Storage Network)
+进程：container 线程：执行者
+地址空间 转换封装
+双模式 (kernel mode v.s. user mode)、多模式（VM/docker） 对程序进行管理和隔离
+进程切换动机：yield，打断，timer，syscall，IO，出错
+PCB工作台切换
+PCB (Process Control块): 
+    PC (program counter / next(inst))
+    SP (stack pointer / -> local var.)
+    Register
+    Register附属标记位 (<>=)
+    FH file handler
+    ...
 
-- single core context:
-    - don' worry about multi-core when study multi threading spawn join.
+single core context:
+    don' worry about multi-core when study multi threading spawn join.
 
-- 多线程：
-    - 共享：
-        - data segment
-        - code segment
-        - heap
-        - IO
-    - 单独：
-        - TCB
-        - new registers
-        - new stack
+多线程：
+    共享：
+        data segment
+        code segment
+        heap
+        IO
+    单独：
+        TCB
+        new registers
+        new stack
 
-- interleaving 编织竹席
-- 多线程竞走状态：保证编码时逻辑就已经正确 correctness by design
-- locking:
-    - wait for lock: blocking state (sleep)
-    - IO: waiting state
-- pthread_create()
+interleaving 编织竹席
+多线程竞走状态：保证编码时逻辑就已经正确 correctness by design
+locking:
+    wait for lock: blocking state (sleep)
+    IO: waiting state
+pthread_create()
 
-- [thread_]fork() forks process, not threads.
-- kernel -> init() process -> start other processes
+[thread_]fork() forks process, not threads.
+kernel -> init() process -> start other processes
 
 
+semaphore: 客厢容量. down(): 踩踏 压下. up() 离开. down会block；up会wakeup down的等待线程
+PCB: + file mapping, cwd
+only the thread that did fork() is recreated in the new process
+
+fd <-> ofd
+thread pool
+concurrency: 翻译成轮流才对
+parallelism: 并行 并排
+
+semaphore: 放行线路总数 1:等同于锁 >1: 等待后续事件发生
+
+lock的实现：
+1. 利用单核只有1个线程在运行的特性，原子化包裹{lock==BUSY? lock=BUSY}. 2条语句要连续不能中断，如何实现原子化？用到disable interruption {} enable interruption. 
+lock.acquire(busy? sleep()), sleep()会调用kernel里的scheduler，scheduler唤起另一个进程，规定enable interruption是新进程的责任。
+缺点：context switch具有百万级别的syscall。获取锁太慢。影响锁和多线程的数量。
+
+2. 利用指令集硬件支持的RMW操作。
+```
