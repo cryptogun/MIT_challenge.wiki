@@ -52,6 +52,10 @@ Mr. Young的安排，是每门安排1.5周，60h/周\~熟练后35h/周，学完�
 2025/01/10 L6
 2025/01/10 L6.5
 2025/01/10 L7 1.5x
+2025/01/11 L8 1.5x
+
+
+
 ```
 
 ## 学习总结与感悟
@@ -107,10 +111,26 @@ parallelism: 并行 并排
 
 semaphore: 放行线路总数 1:等同于锁 >1: 等待后续事件发生
 
-lock的实现：
-1. 利用单核只有1个线程在运行的特性，原子化包裹{lock==BUSY? lock=BUSY}. 2条语句要连续不能中断，如何实现原子化？用到disable interruption {} enable interruption. 
+1. lock的实现，kernel层，利用disable interrupt：
+利用单核只有1个线程在运行的特性，原子化包裹{lock==BUSY? lock=BUSY}. 2条语句要连续不能中断，如何实现原子化？用到disable interruption {} enable interruption. 
 lock.acquire(busy? sleep()), sleep()会调用kernel里的scheduler，scheduler唤起另一个进程，规定enable interruption是新进程的责任。
-缺点：context switch具有百万级别的syscall。获取锁太慢。影响锁和多线程的数量。
+缺点：调用syscall和涉及context switch，限制了每秒钟课创建的锁和多线程的数量。
+disk to pull data into mem: a million instructions
 
-2. 利用指令集硬件支持的RMW操作。
+2. lock的实现，MEM层，利用指令集硬件支持的RMW操作：
+原子化的内存内的单原子操作(instruction, test&set, compare&swap)(不可分割)，保证了只有一个线程能够看到修改前的值。他就抢占(锁)成功。大多数情况下不需要执行sleep()的syscall。
+
+有了lock之后，原子化区域就可以扩张，排他性必须连续执行的几条指令也可以实现，比如把多条指令包裹起来原子化。
+semaphore：复杂。混杂了互斥锁的功能(lock)和条件判断触发或限制的功能(cv)。方便理解和编程，可以进行拆分。
+monitor: 拆分后的形式，lock+cv.
+condition variable:
+    (多个)线程进入睡眠模式，拿着状况条件和锁睡着。
+
+    状况条件：醒来后根据状况决定继续下一次睡眠，还是说条件允许进行排他性操作了。这些条件变量可以被等待（被睡在）、可以接听唤醒通知和广播。
+    关于锁，还有锁的作用：醒来时他手里还是拿着锁的。至于睡着期间，他也不知道OS会不会有没有偷偷把锁交给其他人用。在他醒着的两个（所有）期间，他都是占有锁的，进行的所有排他性操作逻辑上都没问题。
+
+
+    例子：数据库单写多读的支持。
+
+
 ```
